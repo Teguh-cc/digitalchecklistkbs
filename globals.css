@@ -1,0 +1,166 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --base: #EFF2F6;
+  --kbs-orange: #F37C2E;
+  --kbs-deep: #D24610;
+  --ink: #1E293B;
+  --muted: #64748B;
+  --success: #10B981;
+  --danger: #E11D48;
+  --shadow-light: #FFFFFF;
+  --shadow-dark: #D1D9E6;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: var(--base);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer components {
+  /* Efek Timbul (Kartu Dashboard, Tombol Menu, Kartu QR) */
+  .neu-raised {
+    background: #EFF2F6;
+    box-shadow: 8px 8px 16px #D1D9E6, -8px -8px 16px #FFFFFF;
+    border-radius: 1.25rem;
+  }
+
+  .neu-raised-sm {
+    background: #EFF2F6;
+    box-shadow: 4px 4px 8px #D1D9E6, -4px -4px 8px #FFFFFF;
+    border-radius: 0.875rem;
+  }
+
+  /* Efek Cekung (Input Login, Kolom Angka Suhu, Signature Pad) */
+  .neu-inset {
+    background: #EFF2F6;
+    box-shadow: inset 5px 5px 10px #D1D9E6, inset -5px -5px 10px #FFFFFF;
+    border-radius: 1rem;
+  }
+
+  .neu-inset-sm {
+    background: #EFF2F6;
+    box-shadow: inset 3px 3px 6px #D1D9E6, inset -3px -3px 6px #FFFFFF;
+    border-radius: 0.75rem;
+  }
+
+  /* Tombol Utama Kontras KBS Orange */
+  .neu-btn-primary {
+    background: linear-gradient(135deg, #F37C2E 0%, #D24610 100%);
+    color: #FFFFFF;
+    box-shadow: 6px 6px 14px #D1D9E6, -4px -4px 10px #FFFFFF;
+    border-radius: 1rem;
+    transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  }
+  .neu-btn-primary:hover {
+    filter: brightness(1.03);
+  }
+  .neu-btn-primary:active {
+    box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.2);
+    transform: translateY(1px);
+  }
+  .neu-btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    filter: grayscale(0.2);
+  }
+
+  .neu-btn {
+    background: #EFF2F6;
+    box-shadow: 5px 5px 10px #D1D9E6, -5px -5px 10px #FFFFFF;
+    border-radius: 0.875rem;
+    color: #1E293B;
+    transition: transform 0.08s ease, box-shadow 0.12s ease;
+  }
+  .neu-btn:hover {
+    color: #F37C2E;
+  }
+  .neu-btn:active, .neu-btn.active {
+    box-shadow: inset 4px 4px 8px #D1D9E6, inset -4px -4px 8px #FFFFFF;
+    transform: translateY(1px);
+  }
+
+  .neu-icon {
+    background: #EFF2F6;
+    box-shadow: 4px 4px 8px #D1D9E6, -4px -4px 8px #FFFFFF;
+    border-radius: 0.875rem;
+  }
+
+  .input-field {
+    @apply w-full bg-transparent outline-none text-ink placeholder:text-slate-400 text-[15px];
+  }
+
+  .label {
+    @apply block text-sm font-semibold text-ink mb-2;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+  }
+  .badge-success { @apply bg-emerald-100 text-emerald-700; }
+  .badge-warning { @apply bg-amber-100 text-amber-700; }
+  .badge-danger { @apply bg-rose-100 text-rose-700; }
+  .badge-muted { @apply bg-slate-200 text-slate-600; }
+  .badge-orange { @apply bg-orange-100 text-orange-700; }
+
+  .page-title {
+    @apply text-2xl sm:text-3xl font-extrabold tracking-tight text-ink;
+  }
+  .page-subtitle {
+    @apply text-sm text-muted mt-1;
+  }
+
+  .card-title {
+    @apply text-base font-bold text-ink;
+  }
+}
+
+/* Scrollbar soft */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cfd7e3; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #b7c3d4; }
+
+/* Print mode: strip neumorphism, make clean document */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .neu-raised, .neu-raised-sm, .neu-inset, .neu-inset-sm, .neu-btn, .neu-btn-primary, .neu-icon {
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    border: 1px solid #D1D5DB !important;
+  }
+  .print-flat, .print-flat * {
+    box-shadow: none !important;
+  }
+  .print-container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  table { border-collapse: collapse !important; width: 100%; }
+  th, td { border: 1px solid #333 !important; padding: 4px 6px !important; font-size: 11px !important; color: #000 !important; }
+  th { background: #F3F4F6 !important; font-weight: 700; }
+  .page-break { page-break-before: always; }
+}
+
+.print-only { display: none; }
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
