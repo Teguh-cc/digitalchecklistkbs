@@ -214,7 +214,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      return { ok: false, error: "Username/Email atau password salah. Periksa kembali kredensial Anda." };
+      const detail = error.message || "Invalid login credentials";
+      return { ok: false, error: `Gagal masuk (Supabase): ${detail}` };
     }
     const nextSession = await refresh();
     return { ok: true, role: nextSession?.profile.role };

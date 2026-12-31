@@ -1,4 +1,4 @@
-const CACHE_NAME = "kbs-checklist-v1";
+const CACHE_NAME = "kbs-checklist-v3";
 const OFFLINE_URL = "/";
 
 self.addEventListener("install", (event) => {

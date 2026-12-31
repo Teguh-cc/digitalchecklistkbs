@@ -239,6 +239,33 @@ begin
      '{"provider":"email","providers":["email"]}', '{"full_name":"Teguh (User)","role":"user"}', '', '', '', '')
   on conflict (id) do nothing;
 
+  -- Supabase GoTrue mensyaratkan baris auth.identities agar login password berhasil.
+  -- Tanpa ini, signInWithPassword mengembalikan "Invalid login credentials".
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'auth' and table_name = 'identities' and column_name = 'provider_id'
+  ) then
+    execute format($sql$
+      insert into auth.identities
+        (id, user_id, identity_data, provider, provider_id, last_sign_in_at, created_at, updated_at)
+      values
+        (%1$s, %1$s, jsonb_build_object('sub', %1$s::text, 'email', 'admin@kbs.local'), 'email', %1$s::text, now(), now(), now()),
+        (%2$s, %2$s, jsonb_build_object('sub', %2$s::text, 'email', 'kulina.master@gmail.com'), 'email', %2$s::text, now(), now(), now()),
+        (%3$s, %3$s, jsonb_build_object('sub', %3$s::text, 'email', 'teguh.kulina@gmail.com'), 'email', %3$s::text, now(), now(), now())
+      on conflict do nothing
+    $sql$, v_admin, v_spv, v_user);
+  else
+    execute format($sql$
+      insert into auth.identities
+        (id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+      values
+        (%1$s, %1$s, jsonb_build_object('sub', %1$s::text, 'email', 'admin@kbs.local'), 'email', now(), now(), now()),
+        (%2$s, %2$s, jsonb_build_object('sub', %2$s::text, 'email', 'kulina.master@gmail.com'), 'email', now(), now(), now()),
+        (%3$s, %3$s, jsonb_build_object('sub', %3$s::text, 'email', 'teguh.kulina@gmail.com'), 'email', now(), now(), now())
+      on conflict do nothing
+    $sql$, v_admin, v_spv, v_user);
+  end if;
+
   insert into public.profiles (id, username, email, full_name, role) values
     (v_admin, 'Admin', 'admin@kbs.local', 'Administrator KBS', 'admin'),
     (v_spv, NULL, 'kulina.master@gmail.com', 'Kulina Master (SPV)', 'spv'),
