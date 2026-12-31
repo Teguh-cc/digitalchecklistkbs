@@ -39,9 +39,9 @@ interface StoreContextValue {
   templates: FormTemplate[];
   qrCodes: FormQrCode[];
   submissions: FormSubmission[];
-  login: (identifier: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  login: (identifier: string, password: string) => Promise<{ ok: boolean; error?: string; role?: Role }>;
   logout: () => Promise<void>;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<SessionUser | null>;
   saveSite: (site: Partial<Site> & { site_code: string; site_name: string }) => Promise<string>;
   setSiteActive: (id: string, is_active: boolean) => Promise<void>;
   saveUser: (input: {
@@ -108,7 +108,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (typeof window !== "undefined") localStorage.setItem(activeSiteKey, id);
   }, []);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<SessionUser | null> => {
     if (mode === "demo") {
       const next = loadDemoDB();
       setDb(next);
@@ -117,11 +117,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const siteIds = profile
         ? next.user_sites.filter((u) => u.user_id === profile.id).map((u) => u.site_id)
         : [];
-      setSession(profile ? { profile, siteIds } : null);
+      const nextSession = profile ? { profile, siteIds } : null;
+      setSession(nextSession);
       const saved = typeof window !== "undefined" ? localStorage.getItem(activeSiteKey) : null;
       setActiveSiteId(siteIds.includes(saved ?? "") ? saved! : (siteIds[0] ?? ""));
       setReady(true);
-      return;
+      return nextSession;
     }
 
     const supabase = createClient();
@@ -129,7 +130,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setSession(null);
       setReady(true);
-      return;
+      return null;
     }
 
     let { data: profile } = await supabase
@@ -150,7 +151,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!profile) {
       setSession(null);
       setReady(true);
-      return;
+      return null;
     }
 
     const [{ data: sites }, { data: userSites }, { data: profiles }, { data: templates }, { data: qrCodes }, { data: submissions }] =
@@ -174,13 +175,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const mySiteIds = ((userSites ?? []) as UserSite[])
       .filter((u) => u.user_id === profile!.id)
       .map((u) => u.site_id);
-    setSession({
+    const nextSession: SessionUser = {
       profile: profile as Profile,
       siteIds: mySiteIds,
-    });
+    };
+    setSession(nextSession);
     const saved = typeof window !== "undefined" ? localStorage.getItem(activeSiteKey) : null;
     setActiveSiteId(mySiteIds.includes(saved ?? "") ? saved! : (mySiteIds[0] ?? ""));
     setReady(true);
+    return nextSession;
   }, [mode]);
 
   useEffect(() => {
@@ -204,8 +207,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return { ok: false, error: "Username/Email atau password salah." };
       }
       localStorage.setItem(SESSION_KEY, profile.id);
-      await refresh();
-      return { ok: true };
+      const nextSession = await refresh();
+      return { ok: true, role: nextSession?.profile.role ?? profile.role };
     }
 
     const supabase = createClient();
@@ -213,8 +216,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (error) {
       return { ok: false, error: "Username/Email atau password salah. Periksa kembali kredensial Anda." };
     }
-    await refresh();
-    return { ok: true };
+    const nextSession = await refresh();
+    return { ok: true, role: nextSession?.profile.role };
   }, [mode, refresh]);
 
   const logout = useCallback(async () => {

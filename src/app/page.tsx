@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { Lock, User as UserIcon, ArrowRight, Eye, EyeOff, AlertCircle, ScanLine } from "lucide-react";
 import { KbsLogo } from "@/components/KbsLogo";
 import { useStore } from "@/lib/store";
 import { roleHome } from "@/lib/types";
-import { textInput } from "@/components/ui";
 
 const TRIAL_ACCOUNTS = [
   { label: "Admin", identifier: "Admin", note: "Global" },
@@ -16,7 +14,6 @@ const TRIAL_ACCOUNTS = [
 
 export default function LoginPage() {
   const { ready, session, login, mode } = useStore();
-  const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -25,21 +22,36 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (ready && session) {
-      router.replace(roleHome(session.profile.role));
+      window.location.replace(roleHome(session.profile.role));
     }
-  }, [ready, session, router]);
+  }, [ready, session]);
+
+  if (ready && session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-sm text-muted font-medium">Mengalihkan...</p>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     const res = await login(identifier, password);
-    setLoading(false);
     if (!res.ok) {
+      setLoading(false);
       setError(res.error ?? "Gagal masuk.");
       return;
     }
-    router.replace("/"); // StoreProvider akan meneruskan ke roleHome lewat useEffect
+    const targetRole = res.role ?? session?.profile.role;
+    if (!targetRole) {
+      setLoading(false);
+      setError("Login berhasil, tetapi profil akun tidak ditemukan. Hubungi Admin.");
+      return;
+    }
+    // Gunakan hard navigation agar redirect login selalu terjadi (termasuk setelah logout).
+    window.location.assign(roleHome(targetRole));
   };
 
   return (

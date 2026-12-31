@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import {
   LayoutDashboard,
@@ -56,7 +56,12 @@ export function AppShell({
 }) {
   const { session, sites, logout, ready, mode, activeSiteId, setActiveSiteId } = useStore();
   const pathname = usePathname();
-  const router = useRouter();
+
+  useEffect(() => {
+    if (ready && !session) {
+      window.location.replace("/");
+    }
+  }, [ready, session]);
 
   if (!ready) {
     return (
@@ -69,10 +74,6 @@ export function AppShell({
     );
   }
 
-  useEffect(() => {
-    if (ready && !session) router.replace("/");
-  }, [ready, session, router]);
-
   if (!session) return null;
 
   const { profile, siteIds } = session;
@@ -83,7 +84,7 @@ export function AppShell({
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/");
+    window.location.assign("/");
   };
 
   return (
